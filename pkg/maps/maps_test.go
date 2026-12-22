@@ -341,7 +341,7 @@ func TestTooManyLocks(t *testing.T) {
 	}
 	m.Locks = append(m.Locks, lock)
 	ps = m.Check(lists)
-	if len(ps) != 1 || !strings.Contains(ps[0].Msg, "puzzles on 101 locks; the most is 100") {
+	if len(ps) != 1 || !strings.Contains(ps[0].Msg, "sets up 101 locks; the most is 100") {
 		t.Errorf("problems over the limit: %v", ps)
 	}
 }

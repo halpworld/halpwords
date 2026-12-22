@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"slices"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"golang.org/x/text/unicode/norm"
@@ -200,7 +201,7 @@ func (c *checker) monsters() {
 func (c *checker) locks() {
 	m := c.m
 	if len(m.Locks) > MaxLocks {
-		c.all("The map has puzzles on %d locks; the most is %d.", len(m.Locks), MaxLocks)
+		c.all("The map sets up %d locks; the most is %d.", len(m.Locks), MaxLocks)
 		return
 	}
 	taken := map[[2]int]bool{}
@@ -386,7 +387,8 @@ func (c *checker) words(all []*words.List) {
 		c.all("There are no %s words in the word list.", lang.Name)
 		return
 	}
-	gen := puzzle.FromLists(lists)
+	// Only made if a lock has a puzzle to try: it is slow for long lists.
+	gen := sync.OnceValue(func() *puzzle.Generated { return puzzle.FromLists(lists) })
 	rng := rand.New(rand.NewPCG(1, 2))
 	deck := words.NewDeck(entries, rng)
 	find := newFinder(entries)
@@ -420,7 +422,7 @@ func (c *checker) words(all []*words.List) {
 			c.at(l.X, l.Y, "“%s” has an answer too long to type (over %d letters).", l.Word, words.MaxAnswerRunes)
 		case id >= 0 && puzzle.OneWord(k):
 			if !made(func() puzzle.Puzzle {
-				return puzzle.MakeWord(k, lock, m.Level(), deck, id, lang, lang.Defaults, rng, gen)
+				return puzzle.MakeWord(k, lock, m.Level(), deck, id, lang, lang.Defaults, rng, gen())
 			}, k) {
 				c.at(l.X, l.Y, "“%s” cannot be used for this puzzle (%s).", l.Word, k)
 			}
@@ -429,7 +431,7 @@ func (c *checker) words(all []*words.List) {
 			ok, done := can[key]
 			if !done {
 				ok = made(func() puzzle.Puzzle {
-					return puzzle.MakeWith(k, lock, m.Level(), deck, lang, lang.Defaults, rng, gen)
+					return puzzle.MakeWith(k, lock, m.Level(), deck, lang, lang.Defaults, rng, gen())
 				}, k)
 				can[key] = ok
 			}

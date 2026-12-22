@@ -171,7 +171,7 @@ bread = le pain
   *Now (security fix, 2026-12):* sentences are matched to words through an
   index (`words.IndexAnswers`), so a list with thousands of both loads at
   once instead of in minutes, and puzzles use the first 100 sentences of
-  each answer in a list (`puzzle.MaxSentences`).
+  each word, and of each answer in a list (`puzzle.MaxSentences`).
 - `words.Format` writes a list back in this format (headers, then words in
   order with their groups, then sentences), and parsing its output gives the
   same list; the server exports lists with it.
@@ -381,8 +381,8 @@ quarter turn at a time.
   picker with a built-in quest, dropped files kept in the `quests` folder,
   quest saves, and the intro and ending pages. Quests from a linked game
   and play-testing from the website come with the server (W10.3, W10.4).
-  *Now (security fix, 2026-12):* a map may have puzzles on at most 100
-  locks (`maps.MaxLocks`); one with more fails the checks before any
+  *Now (security fix, 2026-12):* a map may set up at most 100 locks
+  (`maps.MaxLocks`); one with more fails the checks before any
   puzzle is made, as making them is the slow part.
   *Now (server W10.3, done):* **play-testing** in the web game. The
   server's *Play-test* button opens the web game with

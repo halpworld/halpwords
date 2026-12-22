@@ -31,16 +31,16 @@ type ClozeLine struct {
 // ClozeGap marks the missing word in a ClozeLine.
 const ClozeGap = words.ClozeGap
 
-// MaxSentences is how many of a list's gap-fill sentences FromLists keeps
-// for one answer. It is far more than a game needs, and stops a list with
-// thousands of words and sentences that all share one answer from using
-// up the memory.
+// MaxSentences is how many gap-fill sentences FromLists keeps for one word,
+// and for one answer in a list. It is far more than a game needs, and
+// stops lists with thousands of words and sentences that share answers
+// from using up the memory.
 const MaxSentences = 100
 
 // FromLists returns the gap-fill sentences written in lists (their ">>"
 // lines) as Generated content, by the words they are for, or nil if the
-// lists have none. It keeps the first MaxSentences of each answer in a
-// list. It works without an AI.
+// lists have none. It keeps the first MaxSentences of each word, and of
+// each answer in a list. It works without an AI.
 func FromLists(lists []*words.List) *Generated {
 	var g *Generated
 	for _, l := range lists {
@@ -62,6 +62,9 @@ func FromLists(lists []*words.List) *Generated {
 					g = &Generated{Cloze: map[string][]ClozeLine{}}
 				}
 				k := words.Key(l.Entries[m.Entry])
+				if len(g.Cloze[k]) == MaxSentences {
+					continue
+				}
 				g.Cloze[k] = append(g.Cloze[k], ClozeLine{Text: c.Sentence, Answer: m.Answer})
 			}
 		}
