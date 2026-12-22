@@ -41,6 +41,7 @@ const (
 	MaxDepth    = 30  // the deepest floor a map can play as
 	MaxMonsters = 60  // monsters on one map
 	MaxNotes    = 40  // notes on one map
+	MaxLocks    = 100 // locks with a puzzle or word set on one map
 	MaxNoteLen  = 140 // characters in a note
 	MaxTitleLen = 60  // characters in a map or quest title
 	MaxTextLen  = 1000

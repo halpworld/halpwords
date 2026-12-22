@@ -327,3 +327,21 @@ func TestThemesHeader(t *testing.T) {
 		t.Errorf("ThemesHeaderValue = %q for %d themes", got, len(maps.Themes))
 	}
 }
+
+// TestTooManyLocks: a map with more puzzles than its limit gets one
+// problem, and its words aren't checked, which takes a while for each.
+func TestTooManyLocks(t *testing.T) {
+	lists := starter(t)
+	m := good()
+	lock := maps.Lock{X: 5, Y: 2, Word: "le zeppelin"}
+	m.Locks = slices.Repeat([]maps.Lock{lock}, maps.MaxLocks)
+	ps := m.Check(lists)
+	if n := len(ps); n != 2*maps.MaxLocks-1 { // each word, and each lock but the first
+		t.Errorf("%d problems at the limit, want %d", n, 2*maps.MaxLocks-1)
+	}
+	m.Locks = append(m.Locks, lock)
+	ps = m.Check(lists)
+	if len(ps) != 1 || !strings.Contains(ps[0].Msg, "puzzles on 101 locks; the most is 100") {
+		t.Errorf("problems over the limit: %v", ps)
+	}
+}

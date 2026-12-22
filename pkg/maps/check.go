@@ -56,7 +56,8 @@ func (c *checker) all(format string, args ...any) { c.at(-1, -1, format, args...
 // It checks the grid, the things on it and the texts, and that the hero
 // can reach the stairs and everything else from the start. With lists, the
 // map's word lists, it also checks that each lock's word is in them and
-// that its puzzle can be made from them; without, those checks wait until
+// that its puzzle can be made from them (unless it has over MaxLocks,
+// which is a problem by itself); without, those checks wait until
 // the map is played, where a word the lists lack gets a word the deck
 // deals instead.
 func (m *Map) Check(lists []*words.List) []Problem {
@@ -69,7 +70,7 @@ func (m *Map) Check(lists []*words.List) []Problem {
 	c.locks()
 	c.notes()
 	c.reach()
-	if len(lists) > 0 {
+	if len(lists) > 0 && len(m.Locks) <= MaxLocks {
 		c.words(lists)
 	}
 	return c.problems
@@ -198,6 +199,10 @@ func (c *checker) monsters() {
 
 func (c *checker) locks() {
 	m := c.m
+	if len(m.Locks) > MaxLocks {
+		c.all("The map has puzzles on %d locks; the most is %d.", len(m.Locks), MaxLocks)
+		return
+	}
 	taken := map[[2]int]bool{}
 	for _, l := range m.Locks {
 		cell := m.At(l.X, l.Y)
@@ -384,6 +389,14 @@ func (c *checker) words(all []*words.List) {
 	gen := puzzle.FromLists(lists)
 	rng := rand.New(rand.NewPCG(1, 2))
 	deck := words.NewDeck(entries, rng)
+	find := newFinder(entries)
+	// Whether each kind of puzzle can be made with words the deck deals:
+	// the answer is the same for every such lock on the map.
+	type anyWord struct {
+		kind puzzle.Kind
+		lock puzzle.Lock
+	}
+	can := map[anyWord]bool{}
 	for _, l := range m.Locks {
 		cell := m.At(l.X, l.Y)
 		if cell != Sealed && cell != Chest {
@@ -396,7 +409,7 @@ func (c *checker) words(all []*words.List) {
 		k, named := PuzzleNames[l.Puzzle]
 		id := -1
 		if l.Word != "" {
-			if id = FindWord(entries, l.Word); id < 0 {
+			if id = find.word(l.Word); id < 0 {
 				c.at(l.X, l.Y, "“%s” is not in the word list.", l.Word)
 				continue
 			}
@@ -412,9 +425,15 @@ func (c *checker) words(all []*words.List) {
 				c.at(l.X, l.Y, "“%s” cannot be used for this puzzle (%s).", l.Word, k)
 			}
 		case id < 0:
-			if !made(func() puzzle.Puzzle {
-				return puzzle.MakeWith(k, lock, m.Level(), deck, lang, lang.Defaults, rng, gen)
-			}, k) {
+			key := anyWord{k, lock}
+			ok, done := can[key]
+			if !done {
+				ok = made(func() puzzle.Puzzle {
+					return puzzle.MakeWith(k, lock, m.Level(), deck, lang, lang.Defaults, rng, gen)
+				}, k)
+				can[key] = ok
+			}
+			if !ok {
 				c.at(l.X, l.Y, "The word list cannot make this puzzle (%s).", k)
 			}
 		}
@@ -434,22 +453,41 @@ func made(mk func() puzzle.Puzzle, k puzzle.Kind) bool {
 // FindWord returns the index in entries of the word a map names, or -1. The
 // word can be any of an entry's answers, or its English; case, spacing and
 // Unicode composition do not matter. Answers are matched first.
-func FindWord(entries []words.Entry, word string) int {
+func FindWord(entries []words.Entry, word string) int { return newFinder(entries).word(word) }
+
+// finder finds words as FindWord does, for many words in the same entries.
+type finder struct {
+	answers, prompts map[string]int // folded text to the first entry with it
+}
+
+func newFinder(entries []words.Entry) finder {
+	f := finder{answers: make(map[string]int, len(entries)), prompts: make(map[string]int, len(entries))}
+	add := func(m map[string]int, s string, i int) {
+		s = fold(s)
+		if _, ok := m[s]; !ok {
+			m[s] = i
+		}
+	}
+	for i, e := range entries {
+		for _, a := range e.Answers {
+			add(f.answers, a, i)
+		}
+		add(f.prompts, e.Prompt, i)
+	}
+	return f
+}
+
+// word is FindWord in the finder's entries.
+func (f finder) word(word string) int {
 	w := fold(word)
 	if w == "" {
 		return -1
 	}
-	for i, e := range entries {
-		for _, a := range e.Answers {
-			if fold(a) == w {
-				return i
-			}
-		}
+	if i, ok := f.answers[w]; ok {
+		return i
 	}
-	for i, e := range entries {
-		if fold(e.Prompt) == w {
-			return i
-		}
+	if i, ok := f.prompts[w]; ok {
+		return i
 	}
 	return -1
 }
