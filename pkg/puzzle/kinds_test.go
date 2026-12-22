@@ -1,6 +1,7 @@
 package puzzle
 
 import (
+	"fmt"
 	"math/rand/v2"
 	"regexp"
 	"slices"
@@ -351,6 +352,26 @@ func TestMakeWord(t *testing.T) {
 				t.Fatalf("no riddle about %q", e.Prompt)
 			}
 			break
+		}
+	}
+}
+
+// TestFromListsShared: thousands of words and sentences sharing one answer
+// don't multiply into billions of lines.
+func TestFromListsShared(t *testing.T) {
+	const n = 5000
+	l := &words.List{Language: "fr"}
+	for i := range n {
+		l.Entries = append(l.Entries, words.Entry{Prompt: fmt.Sprint("w", i), Answers: []string{"le chat"}})
+		l.Cloze = append(l.Cloze, words.ClozeLine{Sentence: fmt.Sprint(i, " ___"), Answer: "Le chat"})
+	}
+	gen := FromLists([]*words.List{l})
+	if len(gen.Cloze) != n {
+		t.Fatalf("%d words have sentences, want %d", len(gen.Cloze), n)
+	}
+	for k, c := range gen.Cloze {
+		if len(c) != MaxSentences || c[0].Text != "0 ___" || c[0].Answer != "le chat" {
+			t.Fatalf("%s has %d sentences, first %+v", k, len(c), c[0])
 		}
 	}
 }
