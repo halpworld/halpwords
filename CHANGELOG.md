@@ -243,7 +243,7 @@ version as its release notes.
   either could hold a child's name. It now hears only "Homework quest" and
   the words. `pkg/gameai`: `DirectorPrompt` leaves out the groups, so
   halpwords-server does too once it uses this version.
-- The game is built with Go 1.26.12, which fixes known security problems in
+- CI and release builds use Go 1.26.12, which fixes known security problems in
   Go's standard library.
 - **One tab of the web game plays at a time.** Two tabs shared one local
   storage, so a second tab could fork a suspended Hardcore run, take over

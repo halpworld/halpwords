@@ -120,7 +120,8 @@ build-web: icon ## Build the WebAssembly version into dist/web (SERVER=https://â
 	fi
 	mkdir -p $(DIST)/web
 	GOOS=js GOARCH=wasm $(GOBUILD) -o $(DIST)/web/$(APP).wasm $(PKG)
-	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" $(DIST)/web/
+	@# -f, as a toolchain Go downloaded itself has read-only files.
+	cp -f "$$(go env GOROOT)/lib/wasm/wasm_exec.js" $(DIST)/web/
 	cp $(DIST)/icon/favicon.png $(DIST)/icon/halpwords.png $(DIST)/web/
 	sed -e 's/@VERSION@/$(VERSION)/g' -e "s/@WASM_SIZE@/$$(wc -c < $(DIST)/web/$(APP).wasm | tr -d ' ')/g" \
 		-e "s|@SERVER@|$$SERVER_URL|g" build/web/index.html > $(DIST)/web/index.html

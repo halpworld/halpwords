@@ -38,7 +38,7 @@ on the title screen, and anything else says where it was built from.
 `dist/`, which is not committed.
 
 The `toolchain` line in `go.mod` (and `tools/staticcheck/go.mod`) is the
-oldest Go the builds use, so CI and releases get its security fixes. Before
+oldest Go that CI and releases use, so they get its security fixes. Before
 a release, move both to the newest patch release on <https://go.dev/dl/>,
 and check with `go run golang.org/x/vuln/cmd/govulncheck@latest ./...`.
 A newer Go on your computer is used as it is, so keep that up to date too.
@@ -211,6 +211,13 @@ the `halpworld/play` repository, whose Pages site has the custom domain
 Pages site, only once the new address has the game.
 
 ### Cut-over checklist
+
+> **Out of date: do only step 1 for now.** Since 5 December 2026 (an owner
+> decision, in halpwords-server's PLAN.md), `play.halpwords.com` is served
+> from the Docker host, not from GitHub Pages. Don't create the
+> `halpworld/play` site, add its `CNAME` record or use
+> [docs/cutover/release.yml](cutover/release.yml): they would take the web
+> game off the Docker host. The later steps need rewriting for it first.
 
 For a person to do, in this order. The old address keeps serving the game
 until step 6.
