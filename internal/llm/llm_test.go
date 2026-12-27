@@ -442,8 +442,8 @@ func TestDirectorQuest(t *testing.T) {
 	s.SetProvider(DeepSeek)
 	s.SetKey(DeepSeek, "good-key")
 	reply := `{"name":"The Pet Shop Vaults","theme":0,"intro":"Something barks below.","lore":[],"monsters":{},"boss":""}`
-	bread := words.Entry{Prompt: "bread", Answers: []string{"le pain"}, Tag: "food"}
-	dog := words.Entry{Prompt: "dog", Answers: []string{"le chien"}, Tag: "pets"}
+	bread := words.Entry{Prompt: "bread", Answers: []string{"le pain"}, Tag: "Aoife's tricky words"}
+	dog := words.Entry{Prompt: "dog", Answers: []string{"le chien"}, Tag: "For Aoife"}
 	s.ShareOnly([]words.Entry{bread, dog})
 	floor := Floor{Lang: french(), Depth: 2, Themes: []string{"Crypt"}, Words: []words.Entry{bread}, Monsters: []string{"Cave Bat"}}
 	prompt := func() string {
@@ -454,14 +454,14 @@ func TestDirectorQuest(t *testing.T) {
 		}
 		return fmt.Sprint(f.bodies[len(f.bodies)-1]["messages"])
 	}
-	if p := prompt(); strings.Contains(p, "quest") {
-		t.Fatalf("a floor without a quest mentions one:\n%s", p)
+	if p := prompt(); strings.Contains(p, "quest") || strings.Contains(p, "Aoife") {
+		t.Fatalf("a floor without a quest mentions one, or a group heading:\n%s", p)
 	}
 	// A quest with its own words, in a run of other words too.
 	floor.Quest, floor.QuestWords = "Catch-up for Aoife", []words.Entry{dog}
 	p := prompt()
 	if strings.Contains(p, "Aoife") {
-		t.Fatalf("a provider was sent the list's title:\n%s", p)
+		t.Fatalf("a provider was sent the list's title or a group heading:\n%s", p)
 	}
 	if !strings.Contains(p, `quest "Homework quest"`) || !strings.Contains(p, "1. dog = le chien") {
 		t.Fatalf("quest words missing:\n%s", p)

@@ -921,8 +921,8 @@ boss portraits, NPC portraits.
   the run's puzzles, with or without Halpwords AI.
 
 ### Ideas for a more dynamic game (ordered by value)
-1. **Dungeon Director:** before each floor, the LLM gets the words that are due,
-   your weak spots and the pack's tags. It returns a themed floor script: a
+1. **Dungeon Director:** before each floor, the LLM gets the words that are
+   due and your weak spots. It returns a themed floor script: a
    floor name ("The Drowned Pantry" for a food pack), a theme from a fixed
    list, monster names and descriptions tied to the words, lore snippets and a
    boss concept. The procedural engine builds the floor around it.
@@ -1085,7 +1085,8 @@ Adventure (only its words, kept in the save as `Assignment`), from where
 its answers count (←/→ when both do). Campfires show the current one, and
 Q there opens the list to look at. With the AI helper on, the Dungeon
 Director is told the floor is for a quest (never its name, which could
-hold a child's name; it hears "Homework quest"), and in other Adventures
+hold a child's name; it hears "Homework quest", and no group headings
+either), and in other Adventures
 in that language up to 8 of its words, weakest first. Progress is the server's as
 of the last sync; per-assignment settings are read but not applied yet,
 and goal kinds or modes the game doesn't know are shown as just practise,
