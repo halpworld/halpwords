@@ -137,8 +137,9 @@ func ParseLenient(r io.Reader, source string) (*List, []Problem) {
 			l.Language = ""
 		}
 	}
+	index := IndexAnswers(l.Entries)
 	for _, g := range gaps {
-		if !slices.ContainsFunc(l.Entries, g.c.Fits) {
+		if len(index.Matches(g.c)) == 0 {
 			skip(g.n, g.text, fmt.Sprintf("the gap's answer %q is not one of the list's answers", g.c.Answer))
 			continue
 		}

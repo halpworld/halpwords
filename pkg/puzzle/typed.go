@@ -123,8 +123,10 @@ func newAnagram(e words.Entry, id int, lock Lock, depth int, all []words.Entry, 
 func newReverse(e words.Entry, id int, all []words.Entry) *typed {
 	word := e.Answers[0]
 	g := words.Entry{Prompt: word, Answers: []string{e.Prompt}}
+	seen := map[string]bool{e.Prompt: true}
 	for _, o := range all {
-		if o.Prompt != e.Prompt && has(o.Answers, word) && !has(g.Answers, o.Prompt) {
+		if !seen[o.Prompt] && has(o.Answers, word) {
+			seen[o.Prompt] = true
 			g.Answers = append(g.Answers, o.Prompt)
 		}
 	}

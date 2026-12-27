@@ -67,6 +67,42 @@ func (c ClozeLine) Match(e Entry) (string, bool) {
 	return "", false
 }
 
+// AnswerIndex finds the entries a gap-fill sentence fits (see
+// ClozeLine.Match) without going through all of them for each sentence,
+// which takes far too long for a list with thousands of both.
+type AnswerIndex struct {
+	at map[string][]AnswerMatch // by normalized answer
+}
+
+// AnswerMatch is an entry a gap-fill sentence fits: its index, and the
+// answer that goes in the gap as the entry spells it.
+type AnswerMatch struct {
+	Entry  int
+	Answer string
+}
+
+// IndexAnswers returns the index of entries' answers.
+func IndexAnswers(entries []Entry) *AnswerIndex {
+	x := &AnswerIndex{at: make(map[string][]AnswerMatch, len(entries))}
+	for i, e := range entries {
+		for _, a := range e.Answers {
+			k := normalize(a, Rules{})
+			// An entry matches with the first of its answers that fits.
+			if ms := x.at[k]; len(ms) > 0 && ms[len(ms)-1].Entry == i {
+				continue
+			}
+			x.at[k] = append(x.at[k], AnswerMatch{Entry: i, Answer: a})
+		}
+	}
+	return x
+}
+
+// Matches returns the entries c fits, in the order they were indexed, or
+// nil. The caller must not change it.
+func (x *AnswerIndex) Matches(c ClozeLine) []AnswerMatch {
+	return x.at[normalize(c.Answer, Rules{})]
+}
+
 // headers are the "key: value" lines a list can start with. Keys starting
 // with "x-" are ignored, so newer lists can add settings that older games
 // skip.
@@ -179,9 +215,12 @@ func parse(r io.Reader, source string, loose bool) (*List, error) {
 	if len(l.Entries) == 0 {
 		return nil, fmt.Errorf("%s: no words", source)
 	}
-	for i, c := range l.Cloze {
-		if !slices.ContainsFunc(l.Entries, c.Fits) {
-			return nil, fmt.Errorf("%s line %d: the gap's answer %q is not one of the list's answers", source, clozeAt[i], c.Answer)
+	if len(l.Cloze) > 0 {
+		index := IndexAnswers(l.Entries)
+		for i, c := range l.Cloze {
+			if len(index.Matches(c)) == 0 {
+				return nil, fmt.Errorf("%s line %d: the gap's answer %q is not one of the list's answers", source, clozeAt[i], c.Answer)
+			}
 		}
 	}
 	if l.Title == "" {
