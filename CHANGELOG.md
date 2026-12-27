@@ -238,6 +238,11 @@ version as its release notes.
 
 ### Fixed
 
+- **An assigned list's title no longer goes to an AI provider.** With your
+  own AI key, the Dungeon Director was told the title, which could hold a
+  child's name. It now hears only "Homework quest".
+- The game is built with Go 1.26.12, which fixes known security problems in
+  Go's standard library.
 - **One tab of the web game plays at a time.** Two tabs shared one local
   storage, so a second tab could fork a suspended Hardcore run, take over
   another tab's QR pairing, or write old link tokens over fresh ones (which

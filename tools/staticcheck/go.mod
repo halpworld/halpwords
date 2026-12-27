@@ -2,6 +2,8 @@ module github.com/halpworld/halpwords/tools/staticcheck
 
 go 1.26.0
 
+toolchain go1.26.12
+
 tool honnef.co/go/tools/cmd/staticcheck
 
 require (

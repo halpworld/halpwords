@@ -1084,8 +1084,9 @@ a bar and a due date; Enter plays one in Practice (only its list) or in an
 Adventure (only its words, kept in the save as `Assignment`), from where
 its answers count (←/→ when both do). Campfires show the current one, and
 Q there opens the list to look at. With the AI helper on, the Dungeon
-Director is told the assignment's name, and in other Adventures in that
-language up to 8 of its words, weakest first. Progress is the server's as
+Director is told the floor is for a quest (never its name, which could
+hold a child's name; it hears "Homework quest"), and in other Adventures
+in that language up to 8 of its words, weakest first. Progress is the server's as
 of the last sync; per-assignment settings are read but not applied yet,
 and goal kinds or modes the game doesn't know are shown as just practise,
 anywhere. In the code they are `assignRun`, `Assignments` and
