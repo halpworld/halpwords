@@ -15,7 +15,13 @@ type Floor = gameai.Floor
 // dress the procedural floor. Only what passed the checks is set.
 type Script = gameai.Script
 
-// Direct asks the Dungeon Director for a floor script.
+// questLabel is what a provider is told a quest is called. A quest is
+// called after its list, and a grown-up may have put a child's name in the
+// title, so the title is never sent. halpwords-server uses the same label.
+const questLabel = "Homework quest"
+
+// Direct asks the Dungeon Director for a floor script. A quest goes
+// without its title (questLabel).
 //
 // Only words that may be shared go (ShareOnly). A floor with words, none
 // of which may go, gets no script, and no request is made: the floor
@@ -32,6 +38,9 @@ func (s *Service) Direct(ctx context.Context, f Floor) (*Script, error) {
 			return nil, err
 		}
 	} else {
+		if f.Quest != "" {
+			f.Quest = questLabel
+		}
 		text, err := s.Ask(ctx, false, safety.Policy, gameai.DirectorPrompt(f), gameai.DirectorTokens)
 		if err != nil {
 			return nil, err

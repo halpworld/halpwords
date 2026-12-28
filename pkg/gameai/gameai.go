@@ -248,19 +248,12 @@ func LangLine(lang *words.Language) string {
 	return lang.Name
 }
 
-// DirectorPrompt is the request for a floor script.
+// DirectorPrompt is the request for a floor script. It leaves out the
+// words' group headings: a grown-up typed them, perhaps with a child's name.
 func DirectorPrompt(f Floor) string {
 	var themes strings.Builder
 	for i, t := range f.Themes {
 		fmt.Fprintf(&themes, "%d: %s\n", i, t)
-	}
-	var tags []string
-	seen := map[string]bool{}
-	for _, e := range f.Words {
-		if e.Tag != "" && !seen[e.Tag] {
-			seen[e.Tag] = true
-			tags = append(tags, e.Tag)
-		}
 	}
 	boss := ""
 	if f.Boss != "" {
@@ -268,7 +261,7 @@ func DirectorPrompt(f Floor) string {
 	}
 	return fmt.Sprintf(`You are the Dungeon Director. Plan floor %d of a dungeon for a student learning %s.
 The student will practise these words on this floor:
-%sWord groups: %s%s
+%s%s
 Monsters on this floor: %s.%s
 
 Themes to choose from:
@@ -281,7 +274,7 @@ Reply with JSON only:
  "lore": ["three short notes scratched on the walls, each at most 90 characters, in English, which may mention a %s word from the list"],
  "monsters": {"monster name from the list": "a new fun name tied to the words, at most 22 characters"},
  "boss": ""}`,
-		f.Depth, f.Lang.Name, WordLines(f.Words[:min(len(f.Words), DirectorWords)]), strings.Join(tags, ", "), questLines(f),
+		f.Depth, f.Lang.Name, WordLines(f.Words[:min(len(f.Words), DirectorWords)]), questLines(f),
 		strings.Join(f.Monsters, ", "), boss, themes.String(), f.Lang.Name)
 }
 

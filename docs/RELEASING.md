@@ -37,6 +37,12 @@ on the title screen, and anything else says where it was built from.
 `make help` lists the targets. Go 1.26 is needed. Everything goes into
 `dist/`, which is not committed.
 
+The `toolchain` line in `go.mod` (and `tools/staticcheck/go.mod`) is the
+oldest Go that CI and releases use, so they get its security fixes. Before
+a release, move both to the newest patch release on <https://go.dev/dl/>,
+and check with `go run golang.org/x/vuln/cmd/govulncheck@latest ./...`.
+A newer Go on your computer is used as it is, so keep that up to date too.
+
 | Target | What it makes |
 |---|---|
 | `run` | Runs the game from source. |
@@ -206,18 +212,32 @@ Pages site, only once the new address has the game.
 
 ### Cut-over checklist
 
+> **Out of date: do only step 1 for now.** Since 5 December 2026 (an owner
+> decision, in halpwords-server's PLAN.md), `play.halpwords.com` is served
+> from the Docker host, not from GitHub Pages. Don't create the
+> `halpworld/play` site, add its `CNAME` record or use
+> [docs/cutover/release.yml](cutover/release.yml): they would take the web
+> game off the Docker host. The later steps need rewriting for it first.
+
 For a person to do, in this order. The old address keeps serving the game
 until step 6.
 
-1. **DNS** (halpwords-server W0.10): a `CNAME` record from
-   `play.halpwords.com` to `halpworld.github.io`. Check the `CAA` records
-   allow Let's Encrypt, which GitHub Pages uses.
-2. **The new site.** Create the public repository `halpworld/play` with a
-   `README` on `main`. In its **Settings → Pages**, set **Source** to
-   **Deploy from a branch**, `main`, `/ (root)`; set **Custom domain** to
-   `play.halpwords.com`, wait for the certificate, and tick **Enforce
-   HTTPS**. Verify the domain for the organisation (**Organisation settings
-   → Pages → Add a domain**) so no one else can claim it.
+1. **Claim the domain first.** In the `halpworld` organisation's
+   **Settings → Pages**, choose **Add a domain**, enter `halpwords.com`,
+   add the `TXT` record it shows to the DNS and press **Verify**. This
+   covers `play.halpwords.com` too. Keep the `TXT` record for good. Don't go
+   on until the domain shows as verified: once the DNS points at GitHub
+   Pages, anyone on GitHub could otherwise claim the address and serve
+   their own page on it.
+2. **The new site**, then its DNS. Create the public repository
+   `halpworld/play` with a `README` on `main`. In its **Settings → Pages**,
+   set **Source** to **Deploy from a branch**, `main`, `/ (root)`, and
+   **Custom domain** to `play.halpwords.com`. Only then add the DNS record
+   (halpwords-server W0.10): a `CNAME` from `play.halpwords.com` to
+   `halpworld.github.io`. Check the `CAA` records allow Let's Encrypt,
+   which GitHub Pages uses. Wait for the certificate, and tick **Enforce
+   HTTPS**. If the site is ever taken down, remove the `CNAME` record
+   first.
 3. **The deploy key.** `ssh-keygen -t ed25519 -f play-deploy -N ""`. Add
    `play-deploy.pub` to `halpworld/play` as a deploy key with write access,
    and the private key `play-deploy` to this repository as the Actions

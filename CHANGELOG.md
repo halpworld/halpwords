@@ -238,6 +238,13 @@ version as its release notes.
 
 ### Fixed
 
+- **An assigned list's title and group headings no longer go to an AI
+  provider.** With your own AI key, the Dungeon Director was told both, and
+  either could hold a child's name. It now hears only "Homework quest" and
+  the words. `pkg/gameai`: `DirectorPrompt` leaves out the groups, so
+  halpwords-server does too once it uses this version.
+- CI and release builds use Go 1.26.12, which fixes known security problems in
+  Go's standard library.
 - **One tab of the web game plays at a time.** Two tabs shared one local
   storage, so a second tab could fork a suspended Hardcore run, take over
   another tab's QR pairing, or write old link tokens over fresh ones (which

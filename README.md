@@ -556,7 +556,9 @@ cent, often much less.
 - AI features only ever see the built-in lists and lists a teacher or
   parent sent or assigned, never your own: a floor of your own words gets
   the game's own content. Besides those words, the AI is only sent floor
-  details and Word Forge topics, nothing about the player.
+  details and Word Forge topics. It may be told which words need practice
+  or that a floor is for homework, but never a player's name, a list's
+  title or its group headings.
 
 ### Linking to a grown-up's account (optional)
 
